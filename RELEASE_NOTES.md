@@ -1,24 +1,24 @@
-# CakeBox v0.1.16
+# CakeBox v0.1.17
 
 ## 本次升级内容
 
-**大体积上行证明（Base64 / Gzip Proof）无损深度压缩（CompactV3）**
+**广域网大体积 Stratum 提交有界整行聚合 + CompactV3 深度无损压缩**
 
-- **CompactV3 大证明无损转码压缩**：与中心服务端协商启用 `tunnel-stratum-compact-v3` 能力后，针对 PRL 等携带大体积 Base64 证明的 `mining.submit` 上行负载，在隧道侧自动执行确定性字节级无损重压缩（消除单帧 32 KiB 滑窗盲区与无填充 Base64 编码开销），对端逐字节严格还原并内置编码端自检回退保护。
-- **综合隧道压缩比大幅跃升**：实测在重度大体积证明矿场场景下，PRL 上行隧道压缩率由约 5.1x 提升至 11.2x–12.1x（单币种隧道带宽再降超过 52%），带动混合矿场总隧道压缩比大幅提升，单条大证明编解码耗时仅约 1 毫秒级。
-- **平滑滚动升级兼容**：完整保留 v1 / v2 内置字典与 CompactV2 回退兼容；服务端尚未升级时自动维持 CompactV2 稳定建链，服务端升级后自动启用 CompactV3 深度压缩。
+- **有界 JSON 行聚合（最高 48 KiB）**：修复矿机接入侧在 `2 KiB` 读取缓冲与广域网 TCP MSS 分片下，将大体积 `mining.submit`（如 ~30 KB PRL 证明与 ~2.8 KB Equihash 解）切碎成多条不完整 `Frame::Data` 残片的问题；现在完整单行将精准聚合为单条 `Frame::Data` 送入编码器（普通短行零延迟直发，空闲内存自动回缩至 `2 KiB`，并在隧道断链续传与矿机断开时 100% 保留字节顺序）。
+- **释放 CompactV3 与 HexPack 真实生产压缩比**：与 [HashCake v0.1.32](https://github.com/hashultra/hashcake/releases/tag/v0.1.32) 配合运行时，大体积 Base64 / Gzip 证明与多行并发请求均可完整命中 `CompactV3` / `CompactV2` / `HexPack`，将重度 PRL 场景上行隧道压缩比由约 3.8x–5.1x 大幅提升至 **11x–12x** 级别。
+- **平滑滚动升级兼容**：向下完整兼容旧版服务端与 v1 / v2 内置字典，升级期间矿机不断链。
 
 **配套升级建议**
 
-- 建议先将中心服务端升级至 [HashCake v0.1.32](https://github.com/hashultra/hashcake/releases/tag/v0.1.32)，再升级矿场端 CakeBox 至 v0.1.16，即可自动启用 CompactV3 大证明无损深度压缩。
+- 配合中心服务端 [HashCake v0.1.32](https://github.com/hashultra/hashcake/releases/tag/v0.1.32) 使用（已升级至 v0.1.32 的服务端无需再次改动，仅更新矿场端 CakeBox 至 v0.1.17 即可生效）。
 
 ## 下载
 
 | 平台 | 文件 |
 |---|---|
-| Windows x64 | `cakebox-0.1.16-windows.exe` |
-| Linux amd64 | `cakebox-0.1.16-linux-amd64` |
-| Linux arm64 | `cakebox-0.1.16-linux-arm64` |
+| Windows x64 | `cakebox-0.1.17-windows.exe` |
+| Linux amd64 | `cakebox-0.1.17-linux-amd64` |
+| Linux arm64 | `cakebox-0.1.17-linux-arm64` |
 
 ## Windows 使用方法
 
