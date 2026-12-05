@@ -1,24 +1,24 @@
-# CakeBox v0.1.14
+# CakeBox v0.1.15
 
 ## 本次升级内容
 
-**修复：彻底治理矿场端零字节僵尸连接泄漏与 FD/活跃流耗尽**
+**隧道压缩全面升级：内置多币种 Zstd v2 字典 + 双向协议层紧凑帧（CompactV2 / HexPack）**
 
-- **首字节门禁前置与并发限流**：新接入的矿机 TCP 连接在收到首包有效数据前不再提前占用活跃流配额或向中心 HashCake 发送 `StreamOpen`，新增 30 秒首字节超时以及全局 `2048` / 单 IP `512` 预握手并发上限，静默扫描或异常空连接会被自动回收且限频记录日志，不再耗尽文件描述符与最大并发配额。
-- **跨平台 TCP Keepalive 保活探测**：为每条接入的矿机 TCP 连接统一启用 `SO_KEEPALIVE`（60 秒空闲探测、15 秒间隔；Linux/macOS 下 4 次重试）与 `TCP_NODELAY`，及时发现并清理已静默失效的对端与过期 NAT 会话。
-- **双向空闲超时保护**：新增 30 分钟双向空闲超时机制，矿机上行与矿池下行（如常规 `mining.notify` 下发）均会刷新活动时间，确保低频出块/低频提交矿机稳定在线不受影响，同时自动清理长期双向僵死连接。
+- **内置 17 币种 Zstd v2 压缩字典**：内置基于多币种真实 Stratum 流量训练且通过零隐私审计的 64 KiB Zstd v2 字典，在保留 v1 字典完整兼容的基础上自动协商启用新字典，覆盖 SHA-256、Scrypt、Etchash、KAWPOW、RandomX、Blake3、Equihash 等主流算法。
+- **双向 CompactV2 与 HexPack 协议层提速**：与中心服务端协商启用 `tunnel-stratum-compact-v2` 能力后，上下行 Stratum 帧同时采用结构化紧凑编码与十六进制半字节打包，实测全币种压缩率由 6.60x 提升至 7.88x（总隧道流量降低 16.22%，单帧编解码仅微秒级开销）。
+- **无感滚动升级回退保护**：升级期间若中心服务端尚未更新到支持 v2 字典的版本，CakeBox 会在隧道握手拒绝后自动回退至旧版 v1 字典无缝建链，待服务端升级后自动切回 v2 字典与 CompactV2 加速。
 
 **配套升级建议**
 
-- 建议同步将中心服务端升级至 [HashCake v0.1.30](https://github.com/hashultra/hashcake/releases/tag/v0.1.30)，开启服务端待激活虚拟流超时回收，形成端到端双层防护。
+- 建议先将中心服务端升级至 [HashCake v0.1.31](https://github.com/hashultra/hashcake/releases/tag/v0.1.31)，再升级矿场端 CakeBox 至 v0.1.15，即可自动启用 v2 字典与双向 CompactV2 压缩加速。
 
 ## 下载
 
 | 平台 | 文件 |
 |---|---|
-| Windows x64 | `cakebox-0.1.14-windows.exe` |
-| Linux amd64 | `cakebox-0.1.14-linux-amd64` |
-| Linux arm64 | `cakebox-0.1.14-linux-arm64` |
+| Windows x64 | `cakebox-0.1.15-windows.exe` |
+| Linux amd64 | `cakebox-0.1.15-linux-amd64` |
+| Linux arm64 | `cakebox-0.1.15-linux-arm64` |
 
 ## Windows 使用方法
 
@@ -35,7 +35,7 @@
 bash <(curl -fsSL https://raw.githubusercontent.com/hashultra/cakebox/main/install.sh) install
 ```
 
-已有节点更新（v0.1.12 起亦支持在后台「更新日志」页在线一键更新）：
+已有节点更新（支持在后台「更新日志」页在线一键更新）：
 
 ```bash
 sudo bash /opt/cakebox/install.sh update
