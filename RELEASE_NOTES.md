@@ -1,24 +1,24 @@
-# CakeBox v0.1.15
+# CakeBox v0.1.16
 
 ## 本次升级内容
 
-**隧道压缩全面升级：内置多币种 Zstd v2 字典 + 双向协议层紧凑帧（CompactV2 / HexPack）**
+**大体积上行证明（Base64 / Gzip Proof）无损深度压缩（CompactV3）**
 
-- **内置 17 币种 Zstd v2 压缩字典**：内置基于多币种真实 Stratum 流量训练且通过零隐私审计的 64 KiB Zstd v2 字典，在保留 v1 字典完整兼容的基础上自动协商启用新字典，覆盖 SHA-256、Scrypt、Etchash、KAWPOW、RandomX、Blake3、Equihash 等主流算法。
-- **双向 CompactV2 与 HexPack 协议层提速**：与中心服务端协商启用 `tunnel-stratum-compact-v2` 能力后，上下行 Stratum 帧同时采用结构化紧凑编码与十六进制半字节打包，实测全币种压缩率由 6.60x 提升至 7.88x（总隧道流量降低 16.22%，单帧编解码仅微秒级开销）。
-- **无感滚动升级回退保护**：升级期间若中心服务端尚未更新到支持 v2 字典的版本，CakeBox 会在隧道握手拒绝后自动回退至旧版 v1 字典无缝建链，待服务端升级后自动切回 v2 字典与 CompactV2 加速。
+- **CompactV3 大证明无损转码压缩**：与中心服务端协商启用 `tunnel-stratum-compact-v3` 能力后，针对 PRL 等携带大体积 Base64 证明的 `mining.submit` 上行负载，在隧道侧自动执行确定性字节级无损重压缩（消除单帧 32 KiB 滑窗盲区与无填充 Base64 编码开销），对端逐字节严格还原并内置编码端自检回退保护。
+- **综合隧道压缩比大幅跃升**：实测在重度大体积证明矿场场景下，PRL 上行隧道压缩率由约 5.1x 提升至 11.2x–12.1x（单币种隧道带宽再降超过 52%），带动混合矿场总隧道压缩比大幅提升，单条大证明编解码耗时仅约 1 毫秒级。
+- **平滑滚动升级兼容**：完整保留 v1 / v2 内置字典与 CompactV2 回退兼容；服务端尚未升级时自动维持 CompactV2 稳定建链，服务端升级后自动启用 CompactV3 深度压缩。
 
 **配套升级建议**
 
-- 建议先将中心服务端升级至 [HashCake v0.1.31](https://github.com/hashultra/hashcake/releases/tag/v0.1.31)，再升级矿场端 CakeBox 至 v0.1.15，即可自动启用 v2 字典与双向 CompactV2 压缩加速。
+- 建议先将中心服务端升级至 [HashCake v0.1.32](https://github.com/hashultra/hashcake/releases/tag/v0.1.32)，再升级矿场端 CakeBox 至 v0.1.16，即可自动启用 CompactV3 大证明无损深度压缩。
 
 ## 下载
 
 | 平台 | 文件 |
 |---|---|
-| Windows x64 | `cakebox-0.1.15-windows.exe` |
-| Linux amd64 | `cakebox-0.1.15-linux-amd64` |
-| Linux arm64 | `cakebox-0.1.15-linux-arm64` |
+| Windows x64 | `cakebox-0.1.16-windows.exe` |
+| Linux amd64 | `cakebox-0.1.16-linux-amd64` |
+| Linux arm64 | `cakebox-0.1.16-linux-arm64` |
 
 ## Windows 使用方法
 
