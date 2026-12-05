@@ -2,15 +2,12 @@
 
 ## 本次升级内容
 
-**广域网大体积 Stratum 提交有界整行聚合 + CompactV3 深度无损压缩**
-
-- **有界 JSON 行聚合（最高 48 KiB）**：修复矿机接入侧在 `2 KiB` 读取缓冲与广域网 TCP MSS 分片下，将大体积 `mining.submit`（如 ~30 KB PRL 证明与 ~2.8 KB Equihash 解）切碎成多条不完整 `Frame::Data` 残片的问题；现在完整单行将精准聚合为单条 `Frame::Data` 送入编码器（普通短行零延迟直发，空闲内存自动回缩至 `2 KiB`，并在隧道断链续传与矿机断开时 100% 保留字节顺序）。
-- **释放 CompactV3 与 HexPack 真实生产压缩比**：与 [HashCake v0.1.32](https://github.com/hashultra/hashcake/releases/tag/v0.1.32) 配合运行时，大体积 Base64 / Gzip 证明与多行并发请求均可完整命中 `CompactV3` / `CompactV2` / `HexPack`，将重度 PRL 场景上行隧道压缩比由约 3.8x–5.1x 大幅提升至 **11x–12x** 级别。
-- **平滑滚动升级兼容**：向下完整兼容旧版服务端与 v1 / v2 内置字典，升级期间矿机不断链。
+- **隧道压缩率大幅跃升**：配合 [HashCake v0.1.32](https://github.com/hashultra/hashcake/releases/tag/v0.1.32) 使用时，混合矿场实测综合压缩率由约 **5x** 提升至 **10.6x 以上**，隧道总带宽再省超过 **53%**（PRL 等币种单币种压缩率达 **11x–12x**）。
+- **平滑升级不断连**：兼容新旧版本服务端，升级期间矿机正常在线。
 
 **配套升级建议**
 
-- 配合中心服务端 [HashCake v0.1.32](https://github.com/hashultra/hashcake/releases/tag/v0.1.32) 使用（已升级至 v0.1.32 的服务端无需再次改动，仅更新矿场端 CakeBox 至 v0.1.17 即可生效）。
+- 配合中心服务端 [HashCake v0.1.32](https://github.com/hashultra/hashcake/releases/tag/v0.1.32) 使用效果最佳（已升级至 v0.1.32 的服务端无需重复操作，仅更新矿场端即可）。
 
 ## 下载
 
